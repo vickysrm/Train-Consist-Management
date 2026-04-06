@@ -1,21 +1,23 @@
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 
-public class TrainConsistManagement {
+public class TrainConsistUC5 {
 
     public static void main(String[] args) {
 
-        // Create HashSet for bogie IDs (ensures uniqueness)
-        HashSet<String> bogieIDs = new HashSet<>();
+        // Create LinkedHashSet to maintain order + uniqueness
+        LinkedHashSet<String> trainFormation = new LinkedHashSet<>();
 
-        // Adding bogie IDs (including duplicates)
-        bogieIDs.add("BG101");
-        bogieIDs.add("BG102");
-        bogieIDs.add("BG103");
-        bogieIDs.add("BG101"); // duplicate
-        bogieIDs.add("BG102"); // duplicate
+        // Adding bogies (insertion order will be preserved)
+        trainFormation.add("Engine");
+        trainFormation.add("Sleeper");
+        trainFormation.add("Cargo");
+        trainFormation.add("Guard");
 
-        // Display unique bogie IDs
-        System.out.println("Unique Bogie IDs in Train:");
-        System.out.println(bogieIDs);
+        // Adding duplicate bogie (will be ignored automatically)
+        trainFormation.add("Sleeper");
+
+        // Display final train formation
+        System.out.println("Final Train Formation (Insertion Order Preserved):");
+        System.out.println(trainFormation);
     }
 }
