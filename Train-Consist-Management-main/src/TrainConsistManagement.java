@@ -7,6 +7,30 @@ import java.util.stream.Collectors;
 
 public class TrainConsistManagement {
 
+    private static final class Bogie {
+        private final String id;
+        private final String type;
+        private final int capacity;
+
+        private Bogie(String id, String type, int capacity) {
+            this.id = id;
+            this.type = type;
+            this.capacity = capacity;
+        }
+
+        private String getId() {
+            return id;
+        }
+
+        private String getType() {
+            return type;
+        }
+
+        private int getCapacity() {
+            return capacity;
+        }
+    }
+
     private static void addBogieCapacity(Map<String, Integer> bogieCapacities, String bogieId, int capacity) {
         if (bogieId == null || bogieId.trim().isEmpty()) {
             System.out.println("Invalid bogie id. Skipping entry.");
@@ -83,6 +107,34 @@ public class TrainConsistManagement {
         }
     }
 
+    private static void printBogiesGroupedByType(List<Bogie> bogies) {
+        if (bogies.isEmpty()) {
+            System.out.println("No bogies available for grouping.");
+            return;
+        }
+
+        Map<String, List<Bogie>> bogiesByType = bogies.stream()
+                .collect(Collectors.groupingBy(Bogie::getType));
+
+        System.out.println("Bogies grouped by type using Collectors.groupingBy:");
+        bogiesByType.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .forEach(entry -> {
+                    List<Bogie> sortedBogies = entry.getValue().stream()
+                            .sorted(
+                                    Comparator.comparingInt(Bogie::getCapacity)
+                                            .reversed()
+                                            .thenComparing(Bogie::getId)
+                            )
+                            .collect(Collectors.toList());
+
+                    System.out.println("- " + entry.getKey() + " (" + sortedBogies.size() + " bogies)");
+                    for (Bogie bogie : sortedBogies) {
+                        System.out.println("  * " + bogie.getId() + " => " + bogie.getCapacity() + " seats/load units");
+                    }
+                });
+    }
+
     public static void main(String[] args) {
 
         // Welcome message
@@ -110,6 +162,16 @@ public class TrainConsistManagement {
         // UC8: Filter passenger bogies using Streams
         printPassengerBogiesUsingStreams(bogieCapacities, 50);
 
+        // UC9: Group bogies by type using Stream collectors
+        List<Bogie> bogies = new ArrayList<>();
+        bogies.add(new Bogie("BG-201", "Sleeper", 72));
+        bogies.add(new Bogie("BG-202", "AC Chair", 56));
+        bogies.add(new Bogie("BG-203", "Sleeper", 64));
+        bogies.add(new Bogie("BG-204", "First Class", 48));
+        bogies.add(new Bogie("BG-205", "Goods", 100));
+        bogies.add(new Bogie("BG-206", "AC Chair", 60));
+        printBogiesGroupedByType(bogies);
+
         // Demonstrate bogie lookup
         String searchBogieId = "BG-102";
         Integer capacity = bogieCapacities.get(searchBogieId);
@@ -129,6 +191,6 @@ public class TrainConsistManagement {
         }
 
         // Program continues...
-        System.out.println("UC8: Filter Passenger Bogies Using Streams initialized successfully.");
+        System.out.println("UC9: Group Bogies by Type initialized successfully.");
     }
 }
