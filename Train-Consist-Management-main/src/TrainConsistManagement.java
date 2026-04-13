@@ -135,6 +135,19 @@ public class TrainConsistManagement {
                 });
     }
 
+    private static void printTotalSeatingCapacityUsingReduce(List<Bogie> bogies) {
+        if (bogies.isEmpty()) {
+            System.out.println("No bogies available for seat aggregation.");
+            return;
+        }
+
+        int totalSeats = bogies.stream()
+                .map(Bogie::getCapacity)
+                .reduce(0, Integer::sum);
+
+        System.out.println("Total seating capacity in train using reduce(): " + totalSeats + " seats");
+    }
+
     public static void main(String[] args) {
 
         // Welcome message
@@ -172,6 +185,9 @@ public class TrainConsistManagement {
         bogies.add(new Bogie("BG-206", "AC Chair", 60));
         printBogiesGroupedByType(bogies);
 
+        // UC10: Aggregate total seating capacity using reduce
+        printTotalSeatingCapacityUsingReduce(bogies);
+
         // Demonstrate bogie lookup
         String searchBogieId = "BG-102";
         Integer capacity = bogieCapacities.get(searchBogieId);
@@ -191,6 +207,6 @@ public class TrainConsistManagement {
         }
 
         // Program continues...
-        System.out.println("UC9: Group Bogies by Type initialized successfully.");
+        System.out.println("UC10: Count Total Seats in Train initialized successfully.");
     }
 }
