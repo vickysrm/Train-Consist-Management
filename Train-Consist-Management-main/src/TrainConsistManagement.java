@@ -1,4 +1,7 @@
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class TrainConsistManagement {
@@ -34,12 +37,31 @@ public class TrainConsistManagement {
         }
     }
 
+    private static void printBogieCapacitiesSortedByCapacity(Map<String, Integer> bogieCapacities) {
+        if (bogieCapacities.isEmpty()) {
+            System.out.println("No bogies available for sorting.");
+            return;
+        }
+
+        List<Map.Entry<String, Integer>> sortedBogieList = new ArrayList<>(bogieCapacities.entrySet());
+        sortedBogieList.sort(
+                Comparator.comparingInt(Map.Entry<String, Integer>::getValue)
+                        .reversed()
+                        .thenComparing(Map.Entry::getKey)
+        );
+
+        System.out.println("Bogies sorted by capacity (high to low):");
+        for (Map.Entry<String, Integer> entry : sortedBogieList) {
+            System.out.println("- " + entry.getKey() + " => " + entry.getValue() + " seats/load units");
+        }
+    }
+
     public static void main(String[] args) {
 
         // Welcome message
         System.out.println("=== Train Consist Management App ===");
 
-        // UC6: Initialize bogie to capacity mapping
+        // UC6/UC7: Initialize bogie to capacity mapping
         Map<String, Integer> bogieCapacities = new HashMap<>();
 
         addBogieCapacity(bogieCapacities, "BG-101", 72);
@@ -54,6 +76,9 @@ public class TrainConsistManagement {
         // Display bogie capacity summary
         System.out.println("Total bogies mapped: " + bogieCapacities.size());
         printBogieCapacities(bogieCapacities);
+
+        // UC7: Sort bogies by capacity using a Comparator
+        printBogieCapacitiesSortedByCapacity(bogieCapacities);
 
         // Demonstrate bogie lookup
         String searchBogieId = "BG-102";
@@ -74,6 +99,6 @@ public class TrainConsistManagement {
         }
 
         // Program continues...
-        System.out.println("UC6: Map Bogie to Capacity initialized successfully.");
+        System.out.println("UC7: Sort Bogies by Capacity initialized successfully.");
     }
 }
