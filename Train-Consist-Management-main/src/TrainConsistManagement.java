@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
 
 public class TrainConsistManagement {
 
@@ -148,6 +150,42 @@ public class TrainConsistManagement {
         System.out.println("Total seating capacity in train using reduce(): " + totalSeats + " seats");
     }
 
+    private static boolean isValidTrainId(String trainId) {
+        if (trainId == null) {
+            return false;
+        }
+        Pattern pattern = Pattern.compile("^TRN-\\d{4}$");
+        Matcher matcher = pattern.matcher(trainId);
+        return matcher.matches();
+    }
+
+    private static boolean isValidCargoCode(String cargoCode) {
+        if (cargoCode == null) {
+            return false;
+        }
+        Pattern pattern = Pattern.compile("^CRG-\\d{3}[A-Z]{2}$");
+        Matcher matcher = pattern.matcher(cargoCode);
+        return matcher.matches();
+    }
+
+    private static void validateInputUsingRegex() {
+        System.out.println("UC11: Validate Train ID and Cargo Codes using Regex:");
+
+        String[] trainIds = {"TRN-1234", "TRAIN-1234", "TRN-123", "TRN-12345", "trn-1234", "TRN-ABCD"};
+        System.out.println("Train ID validation:");
+        for (String trainId : trainIds) {
+            boolean isValid = isValidTrainId(trainId);
+            System.out.println("- " + trainId + " => " + (isValid ? "VALID" : "INVALID"));
+        }
+
+        String[] cargoCodes = {"CRG-001AB", "CRG-123XY", "CRG-999ZZ", "CARGO-001AB", "CRG-001ab", "CRG-12AB"};
+        System.out.println("Cargo Code validation:");
+        for (String cargoCode : cargoCodes) {
+            boolean isValid = isValidCargoCode(cargoCode);
+            System.out.println("- " + cargoCode + " => " + (isValid ? "VALID" : "INVALID"));
+        }
+    }
+
     public static void main(String[] args) {
 
         // Welcome message
@@ -188,6 +226,9 @@ public class TrainConsistManagement {
         // UC10: Aggregate total seating capacity using reduce
         printTotalSeatingCapacityUsingReduce(bogies);
 
+        // UC11: Validate Train ID and Cargo Codes using Regex
+        validateInputUsingRegex();
+
         // Demonstrate bogie lookup
         String searchBogieId = "BG-102";
         Integer capacity = bogieCapacities.get(searchBogieId);
@@ -207,6 +248,6 @@ public class TrainConsistManagement {
         }
 
         // Program continues...
-        System.out.println("UC10: Count Total Seats in Train initialized successfully.");
+        System.out.println("UC11: Validate Train ID & Cargo Codes initialized successfully.");
     }
 }
