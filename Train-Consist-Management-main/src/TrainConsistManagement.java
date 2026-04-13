@@ -3,6 +3,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class TrainConsistManagement {
 
@@ -56,6 +57,32 @@ public class TrainConsistManagement {
         }
     }
 
+    private static void printPassengerBogiesUsingStreams(Map<String, Integer> bogieCapacities, int minimumCapacity) {
+        if (bogieCapacities.isEmpty()) {
+            System.out.println("No bogies available for passenger filtering.");
+            return;
+        }
+
+        List<Map.Entry<String, Integer>> passengerBogies = bogieCapacities.entrySet().stream()
+                .filter(entry -> entry.getValue() >= minimumCapacity)
+                .sorted(
+                        Comparator.comparingInt(Map.Entry<String, Integer>::getValue)
+                                .reversed()
+                                .thenComparing(Map.Entry::getKey)
+                )
+                .collect(Collectors.toList());
+
+        if (passengerBogies.isEmpty()) {
+            System.out.println("No passenger bogies found with capacity >= " + minimumCapacity + ".");
+            return;
+        }
+
+        System.out.println("Passenger bogies with capacity >= " + minimumCapacity + " using Stream API:");
+        for (Map.Entry<String, Integer> entry : passengerBogies) {
+            System.out.println("- " + entry.getKey() + " => " + entry.getValue() + " seats");
+        }
+    }
+
     public static void main(String[] args) {
 
         // Welcome message
@@ -80,6 +107,9 @@ public class TrainConsistManagement {
         // UC7: Sort bogies by capacity using a Comparator
         printBogieCapacitiesSortedByCapacity(bogieCapacities);
 
+        // UC8: Filter passenger bogies using Streams
+        printPassengerBogiesUsingStreams(bogieCapacities, 50);
+
         // Demonstrate bogie lookup
         String searchBogieId = "BG-102";
         Integer capacity = bogieCapacities.get(searchBogieId);
@@ -99,6 +129,6 @@ public class TrainConsistManagement {
         }
 
         // Program continues...
-        System.out.println("UC7: Sort Bogies by Capacity initialized successfully.");
+        System.out.println("UC8: Filter Passenger Bogies Using Streams initialized successfully.");
     }
 }
