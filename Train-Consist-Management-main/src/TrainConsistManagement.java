@@ -13,11 +13,13 @@ public class TrainConsistManagement {
         private final String id;
         private final String type;
         private final int capacity;
+        private final String shape;
 
-        private Bogie(String id, String type, int capacity) {
+        private Bogie(String id, String type, int capacity, String shape) {
             this.id = id;
             this.type = type;
             this.capacity = capacity;
+            this.shape = shape;
         }
 
         private String getId() {
@@ -30,6 +32,34 @@ public class TrainConsistManagement {
 
         private int getCapacity() {
             return capacity;
+        }
+
+        private String getShape() {
+            return shape;
+        }
+    }
+
+    private static final class CargoAssignment {
+        private final Bogie bogie;
+        private final String cargoType;
+        private final boolean isCompliant;
+
+        private CargoAssignment(Bogie bogie, String cargoType, boolean isCompliant) {
+            this.bogie = bogie;
+            this.cargoType = cargoType;
+            this.isCompliant = isCompliant;
+        }
+
+        private Bogie getBogie() {
+            return bogie;
+        }
+
+        private String getCargoType() {
+            return cargoType;
+        }
+
+        private boolean isCompliant() {
+            return isCompliant;
         }
     }
 
@@ -186,6 +216,43 @@ public class TrainConsistManagement {
         }
     }
 
+    private static boolean isCargoCompatible(String bogieShape, String cargoType) {
+        switch (bogieShape) {
+            case "Cylindrical":
+                return cargoType.equals("Liquid");
+            case "Boxed":
+                return cargoType.equals("Coal") || cargoType.equals("Grain");
+            case "Open":
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private static void validateCargoCompliance(List<CargoAssignment> assignments) {
+        if (assignments.isEmpty()) {
+            System.out.println("No cargo assignments to validate.");
+            return;
+        }
+
+        System.out.println("UC12: Safety Compliance Check for Goods Bogies:");
+
+        long compliantCount = assignments.stream()
+                .filter(CargoAssignment::isCompliant)
+                .peek(assignment -> System.out.println("- " + assignment.getBogie().getId() + " (" +
+                        assignment.getBogie().getShape() + ") carrying " + assignment.getCargoType() +
+                        " => SAFE"))
+                .count();
+
+        assignments.stream()
+                .filter(assignment -> !assignment.isCompliant())
+                .forEach(assignment -> System.out.println("- " + assignment.getBogie().getId() + " (" +
+                        assignment.getBogie().getShape() + ") carrying " + assignment.getCargoType() +
+                        " => UNSAFE"));
+
+        System.out.println("Compliance Summary: " + compliantCount + " of " + assignments.size() + " assignments are safe.");
+    }
+
     public static void main(String[] args) {
 
         // Welcome message
@@ -215,12 +282,12 @@ public class TrainConsistManagement {
 
         // UC9: Group bogies by type using Stream collectors
         List<Bogie> bogies = new ArrayList<>();
-        bogies.add(new Bogie("BG-201", "Sleeper", 72));
-        bogies.add(new Bogie("BG-202", "AC Chair", 56));
-        bogies.add(new Bogie("BG-203", "Sleeper", 64));
-        bogies.add(new Bogie("BG-204", "First Class", 48));
-        bogies.add(new Bogie("BG-205", "Goods", 100));
-        bogies.add(new Bogie("BG-206", "AC Chair", 60));
+        bogies.add(new Bogie("BG-201", "Sleeper", 72, "Open"));
+        bogies.add(new Bogie("BG-202", "AC Chair", 56, "Boxed"));
+        bogies.add(new Bogie("BG-203", "Sleeper", 64, "Open"));
+        bogies.add(new Bogie("BG-204", "First Class", 48, "Boxed"));
+        bogies.add(new Bogie("BG-205", "Goods", 100, "Cylindrical"));
+        bogies.add(new Bogie("BG-206", "AC Chair", 60, "Boxed"));
         printBogiesGroupedByType(bogies);
 
         // UC10: Aggregate total seating capacity using reduce
@@ -228,6 +295,15 @@ public class TrainConsistManagement {
 
         // UC11: Validate Train ID and Cargo Codes using Regex
         validateInputUsingRegex();
+
+        // UC12: Safety compliance check for goods bogies
+        List<CargoAssignment> cargoAssignments = new ArrayList<>();
+        cargoAssignments.add(new CargoAssignment(new Bogie("GDS-001", "Goods", 50, "Cylindrical"), "Liquid", true));
+        cargoAssignments.add(new CargoAssignment(new Bogie("GDS-002", "Goods", 80, "Cylindrical"), "Coal", false));
+        cargoAssignments.add(new CargoAssignment(new Bogie("GDS-003", "Goods", 60, "Boxed"), "Grain", true));
+        cargoAssignments.add(new CargoAssignment(new Bogie("GDS-004", "Goods", 70, "Boxed"), "Liquid", false));
+        cargoAssignments.add(new CargoAssignment(new Bogie("GDS-005", "Goods", 90, "Open"), "Coal", true));
+        validateCargoCompliance(cargoAssignments);
 
         // Demonstrate bogie lookup
         String searchBogieId = "BG-102";
@@ -248,6 +324,6 @@ public class TrainConsistManagement {
         }
 
         // Program continues...
-        System.out.println("UC11: Validate Train ID & Cargo Codes initialized successfully.");
+        System.out.println("UC12: Safety Compliance Check initialized successfully.");
     }
 }
